@@ -1,6 +1,6 @@
 # Shionami Modules
 
-[Open the Shionami Modules page](https://kas021.github.io/Shionami-Modules-Public/)
+[Open the Shionami Modules page](https://synthetiq-hq.github.io/shionami-modules/)
 
 Copy **https://github.com/kas021/Shionami-Modules-Public** into Settings → Sources → Advanced → Paste and select Install all. For older builds use the [JSON link](https://raw.githubusercontent.com/kas021/Shionami-Modules-Public/main/registry/importable.json).
 
