@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://kas021.github.io/Shionami-Modules-Public/sitemap.xml

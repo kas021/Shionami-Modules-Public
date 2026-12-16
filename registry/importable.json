@@ -60,7 +60,7 @@
       "id": "reader.qa",
       "kind": "manga",
       "version": "1.0.0",
-      "channel": "beta",
+      "channel": "stable",
       "minEngine": 1,
       "capabilities": [
         "pages"
