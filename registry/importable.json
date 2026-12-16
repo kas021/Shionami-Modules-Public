@@ -1,0 +1,153 @@
+{
+  "schema": "shionami/registry-1",
+  "entries": [
+    {
+      "id": "open.morevna",
+      "kind": "anime",
+      "version": "1.0.0",
+      "channel": "stable",
+      "minEngine": 1,
+      "capabilities": [
+        "video"
+      ],
+      "sha256": "6e49014a6db3789ecb3a42c5a70f05ca932e70632dab3ef5967b083162c46cf3",
+      "manifest": {
+        "schema": "nami/1",
+        "id": "open.morevna",
+        "name": "Morevna Project",
+        "version": "1.0.0",
+        "kind": "anime",
+        "origins": [
+          "https://morevnaproject.org",
+          "https://archive.org"
+        ],
+        "credit": "Morevna Project · English editions · CC BY-SA 4.0 · https://creativecommons.org/licenses/by-sa/4.0/ · https://morevnaproject.org/anime/",
+        "source": "https://morevnaproject.org/anime/",
+        "titles": [
+          {
+            "kind": "anime",
+            "title": "Morevna",
+            "description": "A Russian fairy tale races into the future. While Marya is away, Ivan uncovers the secrets beneath her home. This independent anime began its full episode releases with episode 3.",
+            "poster": "https://morevnaproject.org/wp-content/uploads/2018/02/shot0099.jpg",
+            "genres": [
+              "Sci-Fi",
+              "Adventure",
+              "Fantasy"
+            ],
+            "credit": "Morevna Project · English editions · CC BY-SA 4.0 · https://creativecommons.org/licenses/by-sa/4.0/ · https://morevnaproject.org/anime/",
+            "backdrop": "https://morevnaproject.org/wp-content/uploads/2020/03/poster-youtube-v2-ru.jpg",
+            "year": 2016,
+            "id": "morevna",
+            "units": [
+              {
+                "id": "ep03-en",
+                "title": "Episode 3",
+                "language": "en",
+                "url": "https://archive.org/download/morevna-ep.-3-0-2-english/Morevna%20Ep.3-0-2%20English.ia.mp4"
+              },
+              {
+                "id": "ep04-en",
+                "title": "Episode 4",
+                "language": "en",
+                "url": "https://archive.org/download/morevna-ep.-4-0-2-english/Morevna%20Ep.4-0-2%20English.ia.mp4"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "reader.qa",
+      "kind": "manga",
+      "version": "1.0.0",
+      "channel": "beta",
+      "minEngine": 1,
+      "capabilities": [
+        "pages"
+      ],
+      "sha256": "ef813989ac44f67b28062097c6819861972a1d9b45914a0ded7a5f640a3b8024",
+      "manifest": {
+        "schema": "nami/1",
+        "id": "reader.qa",
+        "name": "Reader QA · Pepper & Carrot",
+        "version": "1.0.0",
+        "kind": "manga",
+        "origins": [
+          "https://www.peppercarrot.com"
+        ],
+        "credit": "See each edition for its author and source.",
+        "source": "https://www.peppercarrot.com/",
+        "titles": [
+          {
+            "kind": "manga",
+            "title": "Pepper & Carrot",
+            "description": "In this English edition of David Revoy’s fantasy webcomic, a witch in training and her cat chase magical ingredients and stumble into trouble.",
+            "poster": "https://www.peppercarrot.com/0_sources/ep01_Potion-of-Flight/low-res/en_Pepper-and-Carrot_by-David-Revoy_E01P01.jpg",
+            "genres": [
+              "Fantasy",
+              "Comedy",
+              "Webcomic"
+            ],
+            "credit": "Art and story by David Revoy · Proofread by Amireeti, Alex Gryson, Willem Sonke, Luke Bertot and Rémi Rampin. Hereva by David Revoy, maintained by Craig Maloney. Writers Craig Maloney, Nicolas Artance, Scribblemaniac and Valvin. Correctors Alex Gryson, CGand, Hali, Marno van der Maas, Moini and Willem Sonke. CC BY 4.0 · https://creativecommons.org/licenses/by/4.0/ · https://www.peppercarrot.com/en/webcomic-sources/ep01_Potion-of-Flight.html",
+            "backdrop": "https://www.peppercarrot.com/0_sources/ep02_Rainbow-potions/low-res/en_Pepper-and-Carrot_by-David-Revoy_E02P01.jpg",
+            "id": "pepper-en",
+            "units": [
+              {
+                "id": "ep01",
+                "title": "1 · The Potion of Flight",
+                "language": "en",
+                "pages": [
+                  "https://www.peppercarrot.com/0_sources/ep01_Potion-of-Flight/low-res/en_Pepper-and-Carrot_by-David-Revoy_E01P01.jpg",
+                  "https://www.peppercarrot.com/0_sources/ep01_Potion-of-Flight/low-res/en_Pepper-and-Carrot_by-David-Revoy_E01P02.jpg",
+                  "https://www.peppercarrot.com/0_sources/ep01_Potion-of-Flight/low-res/en_Pepper-and-Carrot_by-David-Revoy_E01P03.jpg"
+                ]
+              },
+              {
+                "id": "ep02",
+                "title": "2 · Rainbow Potions",
+                "language": "en",
+                "pages": [
+                  "https://www.peppercarrot.com/0_sources/ep02_Rainbow-potions/low-res/en_Pepper-and-Carrot_by-David-Revoy_E02P01.jpg",
+                  "https://www.peppercarrot.com/0_sources/ep02_Rainbow-potions/low-res/en_Pepper-and-Carrot_by-David-Revoy_E02P02.jpg",
+                  "https://www.peppercarrot.com/0_sources/ep02_Rainbow-potions/low-res/en_Pepper-and-Carrot_by-David-Revoy_E02P03.jpg",
+                  "https://www.peppercarrot.com/0_sources/ep02_Rainbow-potions/low-res/en_Pepper-and-Carrot_by-David-Revoy_E02P04.jpg",
+                  "https://www.peppercarrot.com/0_sources/ep02_Rainbow-potions/low-res/en_Pepper-and-Carrot_by-David-Revoy_E02P05.jpg",
+                  "https://www.peppercarrot.com/0_sources/ep02_Rainbow-potions/low-res/en_Pepper-and-Carrot_by-David-Revoy_E02P06.jpg"
+                ]
+              },
+              {
+                "id": "ep03",
+                "title": "3 · The Secret Ingredients",
+                "language": "en",
+                "pages": [
+                  "https://www.peppercarrot.com/0_sources/ep03_The-secret-ingredients/low-res/en_Pepper-and-Carrot_by-David-Revoy_E03P01.jpg",
+                  "https://www.peppercarrot.com/0_sources/ep03_The-secret-ingredients/low-res/en_Pepper-and-Carrot_by-David-Revoy_E03P02.jpg",
+                  "https://www.peppercarrot.com/0_sources/ep03_The-secret-ingredients/low-res/en_Pepper-and-Carrot_by-David-Revoy_E03P03.jpg",
+                  "https://www.peppercarrot.com/0_sources/ep03_The-secret-ingredients/low-res/en_Pepper-and-Carrot_by-David-Revoy_E03P04.jpg",
+                  "https://www.peppercarrot.com/0_sources/ep03_The-secret-ingredients/low-res/en_Pepper-and-Carrot_by-David-Revoy_E03P05.jpg",
+                  "https://www.peppercarrot.com/0_sources/ep03_The-secret-ingredients/low-res/en_Pepper-and-Carrot_by-David-Revoy_E03P06.jpg",
+                  "https://www.peppercarrot.com/0_sources/ep03_The-secret-ingredients/low-res/en_Pepper-and-Carrot_by-David-Revoy_E03P07.jpg",
+                  "https://www.peppercarrot.com/0_sources/ep03_The-secret-ingredients/low-res/en_Pepper-and-Carrot_by-David-Revoy_E03P08.jpg"
+                ]
+              },
+              {
+                "id": "ep04",
+                "title": "4 · Stroke of Genius",
+                "language": "en",
+                "pages": [
+                  "https://www.peppercarrot.com/0_sources/ep04_Stroke-of-genius/low-res/en_Pepper-and-Carrot_by-David-Revoy_E04P01.jpg",
+                  "https://www.peppercarrot.com/0_sources/ep04_Stroke-of-genius/low-res/en_Pepper-and-Carrot_by-David-Revoy_E04P02.jpg",
+                  "https://www.peppercarrot.com/0_sources/ep04_Stroke-of-genius/low-res/en_Pepper-and-Carrot_by-David-Revoy_E04P03.jpg",
+                  "https://www.peppercarrot.com/0_sources/ep04_Stroke-of-genius/low-res/en_Pepper-and-Carrot_by-David-Revoy_E04P04.jpg",
+                  "https://www.peppercarrot.com/0_sources/ep04_Stroke-of-genius/low-res/en_Pepper-and-Carrot_by-David-Revoy_E04P06.jpg",
+                  "https://www.peppercarrot.com/0_sources/ep04_Stroke-of-genius/low-res/en_Pepper-and-Carrot_by-David-Revoy_E04P07.jpg",
+                  "https://www.peppercarrot.com/0_sources/ep04_Stroke-of-genius/low-res/en_Pepper-and-Carrot_by-David-Revoy_E04P08.jpg"
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    }
+  ]
+}

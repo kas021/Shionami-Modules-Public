@@ -1,0 +1,44 @@
+{
+  "schema": "nami/1",
+  "id": "open.morevna",
+  "name": "Morevna Project",
+  "version": "1.0.0",
+  "kind": "anime",
+  "origins": [
+    "https://morevnaproject.org",
+    "https://archive.org"
+  ],
+  "credit": "Morevna Project · English editions · CC BY-SA 4.0 · https://creativecommons.org/licenses/by-sa/4.0/ · https://morevnaproject.org/anime/",
+  "source": "https://morevnaproject.org/anime/",
+  "titles": [
+    {
+      "kind": "anime",
+      "title": "Morevna",
+      "description": "A Russian fairy tale races into the future. While Marya is away, Ivan uncovers the secrets beneath her home. This independent anime began its full episode releases with episode 3.",
+      "poster": "https://morevnaproject.org/wp-content/uploads/2018/02/shot0099.jpg",
+      "genres": [
+        "Sci-Fi",
+        "Adventure",
+        "Fantasy"
+      ],
+      "credit": "Morevna Project · English editions · CC BY-SA 4.0 · https://creativecommons.org/licenses/by-sa/4.0/ · https://morevnaproject.org/anime/",
+      "backdrop": "https://morevnaproject.org/wp-content/uploads/2020/03/poster-youtube-v2-ru.jpg",
+      "year": 2016,
+      "id": "morevna",
+      "units": [
+        {
+          "id": "ep03-en",
+          "title": "Episode 3",
+          "language": "en",
+          "url": "https://archive.org/download/morevna-ep.-3-0-2-english/Morevna%20Ep.3-0-2%20English.ia.mp4"
+        },
+        {
+          "id": "ep04-en",
+          "title": "Episode 4",
+          "language": "en",
+          "url": "https://archive.org/download/morevna-ep.-4-0-2-english/Morevna%20Ep.4-0-2%20English.ia.mp4"
+        }
+      ]
+    }
+  ]
+}
