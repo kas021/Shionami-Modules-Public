@@ -1,3 +1,3 @@
 User-agent: *
 Allow: /
-Sitemap: https://synthetiq-hq.github.io/shionami-modules/sitemap.xml
+Sitemap: https://kas021.github.io/Shionami-Modules-Public/sitemap.xml
