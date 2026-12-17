@@ -99,6 +99,28 @@
       "source": "https://atsu.moe",
       "media": "https://cdn.atsu.moe",
       "version": "1.0.0"
+    },
+    {
+      "id": "books.mw",
+      "name": "MangaWorld · IT",
+      "kind": "manga",
+      "engine": "archiveShelf",
+      "source": "https://www.mangaworld.me",
+      "media": "https://cdn.mangaworld.me",
+      "version": "1.0.0"
+    },
+    {
+      "id": "aroki.kaa",
+      "name": "KickAssAnime",
+      "kind": "anime",
+      "engine": "watch",
+      "source": "https://kaa.lt",
+      "media": "https://krussdomi.com",
+      "hosts": [
+        "https://hls.krussdomi.com",
+        "https://subst.krussdomi.com"
+      ],
+      "version": "1.0.0"
     }
   ]
 }
