@@ -1,0 +1,86 @@
+{
+  "schema": "shionami/connections-1",
+  "connections": [
+    {
+      "id": "aroki.anikage",
+      "engine": "series",
+      "name": "AniKage",
+      "kind": "anime",
+      "source": "https://anikage.cc",
+      "media": "https://og.bakayaro.live",
+      "hosts": [
+        "*.bakayaro.live",
+        "bibiemb.xyz",
+        "*.bibiemb.xyz"
+      ],
+      "version": "1.0.0"
+    },
+    {
+      "id": "books.synmanga",
+      "engine": "shelf",
+      "name": "Synthetiq Manga",
+      "kind": "manga",
+      "source": "https://one.synthetiq.uk/manga",
+      "referer": "https://weebcentral.com/",
+      "hosts": [
+        "one.synthetiq.uk",
+        "weebcentral.com",
+        "*.weebcentral.com",
+        "*.compsci88.com",
+        "*.planeptune.us",
+        "*.lastation.us",
+        "*.lowee.us",
+        "*.lowee.space",
+        "*.akamaihd.net",
+        "*.cloudfront.net"
+      ],
+      "version": "1.0.0"
+    },
+    {
+      "id": "books.mangakatana",
+      "engine": "pages",
+      "name": "MangaKatana",
+      "kind": "manga",
+      "source": "https://mangakatana.com",
+      "version": "1.0.0"
+    },
+    {
+      "id": "books.webtoon",
+      "engine": "vertical",
+      "name": "WEBTOON",
+      "kind": "manga",
+      "source": "https://www.webtoons.com",
+      "media": "https://webtoon-phinf.pstatic.net/",
+      "version": "1.0.0"
+    },
+    {
+      "id": "books.weebcentral",
+      "engine": "strip",
+      "name": "WeebCentral",
+      "kind": "manga",
+      "source": "https://weebcentral.com",
+      "hosts": [
+        "weebcentral.com",
+        "compsci88.com",
+        "planeptune.us",
+        "lastation.us",
+        "lowee.us",
+        "lowee.space"
+      ],
+      "version": "1.0.1",
+      "index": "https://one.synthetiq.uk/manga",
+      "indexHosts": [
+        "one.synthetiq.uk",
+        "weebcentral.com",
+        "*.weebcentral.com",
+        "*.compsci88.com",
+        "*.planeptune.us",
+        "*.lastation.us",
+        "*.lowee.us",
+        "*.lowee.space",
+        "*.akamaihd.net",
+        "*.cloudfront.net"
+      ]
+    }
+  ]
+}
