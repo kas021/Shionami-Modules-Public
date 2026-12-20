@@ -1,0 +1,176 @@
+{
+  "schema": "shionami/connections-1",
+  "connections": [
+    {
+      "id": "aroki.anikage",
+      "engine": "series",
+      "name": "AniKage",
+      "kind": "anime",
+      "source": "https://anikage.cc",
+      "media": "https://og.bakayaro.live",
+      "hosts": [
+        "*.bakayaro.live",
+        "bibiemb.xyz",
+        "*.bibiemb.xyz"
+      ],
+      "version": "1.0.1",
+      "format": "Series & films"
+    },
+    {
+      "id": "books.synmanga",
+      "engine": "shelf",
+      "name": "Synthetiq Manga",
+      "kind": "manga",
+      "source": "https://one.synthetiq.uk/manga",
+      "referer": "https://weebcentral.com/",
+      "hosts": [
+        "one.synthetiq.uk",
+        "weebcentral.com",
+        "*.weebcentral.com",
+        "*.compsci88.com",
+        "*.planeptune.us",
+        "*.lastation.us",
+        "*.lowee.us",
+        "*.lowee.space",
+        "*.akamaihd.net",
+        "*.cloudfront.net"
+      ],
+      "version": "1.0.1",
+      "format": "Manga chapters"
+    },
+    {
+      "id": "books.mangakatana",
+      "engine": "pages",
+      "name": "MangaKatana",
+      "kind": "manga",
+      "source": "https://mangakatana.com",
+      "version": "1.0.1",
+      "format": "Manga chapters"
+    },
+    {
+      "id": "books.webtoon",
+      "engine": "vertical",
+      "name": "WEBTOON",
+      "kind": "manga",
+      "source": "https://www.webtoons.com",
+      "media": "https://webtoon-phinf.pstatic.net/",
+      "version": "1.0.1",
+      "format": "Vertical comics"
+    },
+    {
+      "id": "books.weebcentral",
+      "engine": "strip",
+      "name": "WeebCentral",
+      "kind": "manga",
+      "source": "https://weebcentral.com",
+      "hosts": [
+        "weebcentral.com",
+        "compsci88.com",
+        "planeptune.us",
+        "lastation.us",
+        "lowee.us",
+        "lowee.space"
+      ],
+      "version": "1.0.2",
+      "index": "https://one.synthetiq.uk/manga",
+      "indexHosts": [
+        "one.synthetiq.uk",
+        "weebcentral.com",
+        "*.weebcentral.com",
+        "*.compsci88.com",
+        "*.planeptune.us",
+        "*.lastation.us",
+        "*.lowee.us",
+        "*.lowee.space",
+        "*.akamaihd.net",
+        "*.cloudfront.net"
+      ],
+      "format": "Manga · index & direct"
+    },
+    {
+      "id": "aroki.flux",
+      "name": "Synthetiq Flux",
+      "kind": "anime",
+      "engine": "tickets",
+      "source": "https://vidhawk.buzz",
+      "media": "https://proxy.vidhawk.buzz",
+      "rescue": {
+        "source": "https://anikage.cc",
+        "media": "https://og.bakayaro.live",
+        "hosts": [
+          "og.bakayaro.live"
+        ]
+      },
+      "version": "1.0.2",
+      "format": "Series & films"
+    },
+    {
+      "id": "books.atsu",
+      "name": "Atsu",
+      "kind": "manga",
+      "engine": "imageShelf",
+      "source": "https://atsu.moe",
+      "media": "https://cdn.atsu.moe",
+      "version": "1.0.1",
+      "format": "Manga chapters"
+    },
+    {
+      "id": "books.mw",
+      "name": "MangaWorld · IT",
+      "kind": "manga",
+      "engine": "archiveShelf",
+      "source": "https://www.mangaworld.me",
+      "media": "https://cdn.mangaworld.me",
+      "version": "1.0.1",
+      "format": "Manga in Italian"
+    },
+    {
+      "id": "aroki.kaa",
+      "name": "KickAssAnime",
+      "kind": "anime",
+      "engine": "watch",
+      "source": "https://kaa.lt",
+      "media": "https://krussdomi.com",
+      "hosts": [
+        "https://hls.krussdomi.com",
+        "https://subst.krussdomi.com"
+      ],
+      "version": "1.0.1",
+      "format": "Series & films"
+    },
+    {
+      "id": "player.anime",
+      "name": "Synthetiq Anime",
+      "kind": "anime",
+      "engine": "tickets",
+      "source": "https://vidhawk.buzz",
+      "media": "https://proxy.vidhawk.buzz",
+      "rescue": {
+        "source": "https://anikage.cc",
+        "media": "https://og.bakayaro.live",
+        "hosts": [
+          "og.bakayaro.live"
+        ]
+      },
+      "version": "1.0.0",
+      "format": "Series & films"
+    },
+    {
+      "id": "player.justanime",
+      "name": "JustAnime",
+      "kind": "anime",
+      "engine": "byId",
+      "source": "https://core.justanime.to",
+      "referer": "https://justanime.to",
+      "media": "https://megaplay.buzz",
+      "hosts": [
+        "*.nexabloom.top"
+      ],
+      "captions": [
+        "*.mysubsplay.com"
+      ],
+      "version": "1.0.0",
+      "format": "Series & films"
+    }
+  ]
+}
