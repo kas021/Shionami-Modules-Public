@@ -131,5 +131,58 @@
       "version": "1.0.1",
       "format": "Series & films"
     }
+  ],
+  "beta": [
+    {
+      "id": "player.anime",
+      "name": "Synthetiq Anime",
+      "kind": "anime",
+      "engine": "tickets",
+      "source": "https://vidhawk.buzz",
+      "media": "https://proxy.vidhawk.buzz",
+      "rescue": {
+        "source": "https://anikage.cc",
+        "media": "https://og.bakayaro.live",
+        "hosts": [
+          "og.bakayaro.live"
+        ]
+      },
+      "version": "1.0.0",
+      "format": "Series & films"
+    },
+    {
+      "id": "aroki.flux",
+      "name": "Synthetiq Flux",
+      "kind": "anime",
+      "engine": "tickets",
+      "source": "https://vidhawk.buzz",
+      "media": "https://proxy.vidhawk.buzz",
+      "rescue": {
+        "source": "https://anikage.cc",
+        "media": "https://og.bakayaro.live",
+        "hosts": [
+          "og.bakayaro.live"
+        ]
+      },
+      "version": "1.0.2",
+      "format": "Series & films"
+    },
+    {
+      "id": "player.justanime",
+      "name": "JustAnime",
+      "kind": "anime",
+      "engine": "byId",
+      "source": "https://core.justanime.to",
+      "referer": "https://justanime.to",
+      "media": "https://megaplay.buzz",
+      "hosts": [
+        "*.nexabloom.top"
+      ],
+      "captions": [
+        "*.mysubsplay.com"
+      ],
+      "version": "1.0.0",
+      "format": "Series & films"
+    }
   ]
 }
