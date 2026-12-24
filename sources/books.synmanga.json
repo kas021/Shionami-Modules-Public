@@ -1,0 +1,130 @@
+{
+  "schema": "shionami/source-1",
+  "id": "books.synmanga",
+  "name": "Synthetiq Manga",
+  "version": "2.0.0",
+  "kind": "manga",
+  "format": "Manga chapters",
+  "site": "https://one.synthetiq.uk/manga",
+  "origins": { "api": "https://one.synthetiq.uk", "reader": "https://weebcentral.com" },
+  "mediaHosts": ["one.synthetiq.uk", "weebcentral.com", "*.weebcentral.com", "*.compsci88.com", "*.planeptune.us", "*.lastation.us", "*.lowee.us", "*.lowee.space", "*.akamaihd.net", "*.cloudfront.net"],
+  "limits": { "timeoutMs": 20000, "maxBytes": 4194304, "concurrent": 2, "redirects": "same-prefix" },
+  "headers": {
+    "api": { "Accept": "application/json, text/plain, */*", "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/137.0.0.0 Safari/537.36" },
+    "image": { "Accept": "image/avif,image/webp,image/apng,image/*,*/*;q=0.8", "Referer": "{origin.reader}/", "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/137.0.0.0 Safari/537.36" }
+  },
+  "feeds": ["popular", "latest", "niche"],
+  "locators": { "title": "key", "unit": "key", "unitListed": false },
+  "patterns": {
+    "key": "^[^\\s\\u0000-\\u001f\\u007f]{1,400}$",
+    "quoted": "^\"",
+    "https": { "re": "^https://", "flags": "i" },
+    "mediaAddress": "^https://(?:one\\.synthetiq\\.uk|weebcentral\\.com|[^/?#@:]+\\.(?:weebcentral\\.com|compsci88\\.com|planeptune\\.us|lastation\\.us|lowee\\.us|lowee\\.space|akamaihd\\.net|cloudfront\\.net))/",
+    "advert": { "re": "^read .{1,240} (?:manga|manhwa|manhua) online for free at .{1,60}$", "flags": "i" },
+    "chapterNumber": { "re": "(?:chapter|chap|ch\\.?)\\s*[:#.-]?\\s*(\\d+(?:\\.\\d+)?)", "flags": "i" }
+  },
+  "messages": {
+    "noUnits": "{name} has no chapters for this title.",
+    "noPages": "{name} returned no readable pages for this chapter."
+  },
+  "operations": {
+    "browse": {
+      "pageLimit": { "max": 500, "beyond": "fail" },
+      "steps": [
+        { "do": "request", "as": "data", "origin": "api", "path": "/manga/v1/discovery/feed?feedId=more-fast&page={page}", "prefix": "/manga", "headers": "api", "expect": "json" },
+        { "do": "require", "that": [{ "type": ["$data", "object"] }] },
+        { "do": "rows", "from": "$data.items", "as": "titles",
+          "fields": {
+            "locator": { "pipe": [{ "first": ["$row.id", "$row.href", "$row.seriesId"] }, "control-strip", "trim", ["slice", 0, 400], "trim"] },
+            "poster": { "pipe": [{ "first": ["$row.image", "$row.posterUrl"] }, "control-strip", "trim", ["slice", 0, 2048], "trim", ["keep-if", "https"], ["url-resolve", "api"], ["keep-if", "mediaAddress"]] },
+            "title": { "first": [{ "pipe": ["$row.title", "control-strip", "trim", ["slice", 0, 180], "trim"] }, "Untitled"] },
+            "description": { "pipe": ["$row.description", "control-strip", "trim", ["slice", 0, 1200], "trim", ["drop-if", "advert"]] },
+            "credit": "$credit"
+          },
+          "where": [{ "nonEmpty": "$out.poster" }] }
+      ],
+      "emit": { "cards": "$titles" }
+    },
+    "search": {
+      "pageLimit": { "max": 1, "beyond": "empty" },
+      "query": { "max": 400 },
+      "steps": [
+        { "do": "set", "as": "asked", "value": { "pipe": ["$query", "control-strip", "trim", ["slice", 0, 120], "trim"] } },
+        { "do": "request", "as": "data", "origin": "api", "path": "/manga/v1/search", "query": { "q": "{asked}" }, "prefix": "/manga", "headers": "api", "expect": "json" },
+        { "do": "require", "that": [{ "type": ["$data", "object"] }] },
+        { "do": "rows", "from": "$data.items", "as": "titles",
+          "fields": {
+            "locator": { "pipe": [{ "first": ["$row.id", "$row.href", "$row.seriesId"] }, "control-strip", "trim", ["slice", 0, 400], "trim"] },
+            "poster": { "pipe": [{ "first": ["$row.image", "$row.posterUrl"] }, "control-strip", "trim", ["slice", 0, 2048], "trim", ["keep-if", "https"], ["url-resolve", "api"], ["keep-if", "mediaAddress"]] },
+            "title": { "first": [{ "pipe": ["$row.title", "control-strip", "trim", ["slice", 0, 180], "trim"] }, "Untitled"] },
+            "description": { "pipe": ["$row.description", "control-strip", "trim", ["slice", 0, 1200], "trim", ["drop-if", "advert"]] },
+            "credit": "$credit"
+          },
+          "where": [{ "nonEmpty": "$out.poster" }] }
+      ],
+      "emit": { "cards": "$titles" }
+    },
+    "details": {
+      "steps": [
+        { "do": "together", "requests": [
+          { "as": "info", "origin": "api", "path": "/manga/v1/details", "query": { "id": "{title.locator}" }, "prefix": "/manga", "headers": "api", "expect": "json", "optional": true, "budgetMs": 1800 },
+          { "as": "chapters", "origin": "api", "path": "/manga/v1/chapters", "query": { "id": "{title.locator}" }, "prefix": "/manga", "headers": "api", "expect": "json" }
+        ] },
+        { "do": "require", "that": [{ "type": ["$chapters", "object"] }] },
+        { "do": "rows", "from": "$chapters.items", "as": "units",
+          "fields": {
+            "locator": { "pipe": [{ "first": ["$row.id", "$row.href"] }, "control-strip", "trim", ["slice", 0, 400], "trim"] },
+            "label": { "pipe": ["$row.title", "control-strip", "trim", ["slice", 0, 2000], "trim"] },
+            "number": { "first": [
+              { "pipe": [{ "first": ["$row.number", "$row.chapterNumber"] }, "number"] },
+              { "pipe": ["$out.label", ["group", "chapterNumber", 1], "number"] },
+              "$index1"
+            ] },
+            "title": { "first": [{ "pipe": ["$out.label", ["slice", 0, 180], "trim"] }, { "template": "Chapter {out.number}" }] },
+            "language": "en"
+          },
+          "where": [{ "type": ["$row", "object"] }, { "matches": ["$out.locator", "key"] }],
+          "sort": [{ "by": "number", "numeric": true }, { "by": "locator" }],
+          "limit": 5000 },
+        { "do": "rows", "from": "$info.genres", "as": "genres",
+          "value": { "pipe": ["$row", "control-strip", "trim", ["slice", 0, 48], "trim"] },
+          "where": [{ "nonEmpty": "$out.value" }],
+          "limit": 8 }
+      ],
+      "emit": {
+        "title": {
+          "title": { "first": [{ "pipe": ["$info.title", "control-strip", "trim", ["slice", 0, 180], "trim"] }, "$title.title", "Untitled"] },
+          "description": { "first": [
+            { "pipe": ["$info.description", "control-strip", "trim", ["slice", 0, 1200], "trim", ["drop-if", "advert"]] },
+            { "pipe": ["$title.description", "control-strip", "trim", ["slice", 0, 1200], "trim", ["drop-if", "advert"]] }
+          ] },
+          "poster": { "first": [
+            { "pipe": [{ "first": ["$info.image", "$info.posterUrl"] }, "control-strip", "trim", ["slice", 0, 2048], "trim", ["keep-if", "https"], ["url-resolve", "api"], ["keep-if", "mediaAddress"]] },
+            "$title.poster"
+          ] },
+          "genres": { "first": ["$genres", "$title.genres"] },
+          "credit": { "pipe": [{ "list": [{ "pipe": ["$info.author", "control-strip", "trim", ["slice", 0, 160], "trim"] }, "$credit"] }, ["join", " · "]] }
+        },
+        "units": "$units"
+      }
+    },
+    "pages": {
+      "steps": [
+        { "do": "request", "as": "data", "origin": "api", "path": "/manga/v1/pages", "query": { "id": "{unit.locator}" }, "prefix": "/manga", "headers": "api", "expect": "json" },
+        { "do": "require", "that": [{ "type": ["$data", "object"] }] },
+        { "do": "rows", "from": "$data.pages", "as": "given",
+          "value": { "pipe": [{ "first": [{ "pipe": ["$row", "json-stringify", ["keep-if", "quoted"], "json-parse"] }, "$row.url", "$row.src", "$row.image"] }, "control-strip", "trim", ["slice", 0, 2048], "trim"] },
+          "where": [{ "nonEmpty": "$out.value" }] },
+        { "do": "rows", "from": "$data.images", "as": "otherwise",
+          "value": { "pipe": [{ "first": [{ "pipe": ["$row", "json-stringify", ["keep-if", "quoted"], "json-parse"] }, "$row.url", "$row.src", "$row.image"] }, "control-strip", "trim", ["slice", 0, 2048], "trim"] },
+          "where": [{ "type": ["$data.pages", "array"], "not": true }, { "nonEmpty": "$out.value" }] },
+        { "do": "require", "that": [{ "any": [{ "nonEmpty": "$given" }, { "nonEmpty": "$otherwise" }] }], "message": "noPages" },
+        { "do": "rows", "from": { "concat": ["$given", "$otherwise"] }, "as": "urls",
+          "value": { "pipe": ["$row", ["keep-if", "https"], ["url-resolve", "api"], ["keep-if", "mediaAddress"]] },
+          "require": [{ "nonEmpty": "$out.value" }],
+          "onBadRow": "fail", "message": "noPages" }
+      ],
+      "emit": { "pages": "$urls", "headers": { "set": "image", "from": "$data.headers" } }
+    }
+  }
+}

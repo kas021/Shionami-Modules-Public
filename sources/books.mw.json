@@ -1,0 +1,105 @@
+{
+  "schema": "shionami/source-1",
+  "id": "books.mw",
+  "name": "MangaWorld · IT",
+  "version": "2.0.0",
+  "kind": "manga",
+  "format": "Manga in Italian",
+  "site": "https://www.mangaworld.me",
+  "origins": { "site": "https://www.mangaworld.me", "img": "https://cdn.mangaworld.me" },
+  "mediaHosts": ["cdn.mangaworld.me"],
+  "limits": { "timeoutMs": 20000, "maxBytes": 4000000, "concurrent": 2, "redirects": "none" },
+  "locators": { "title": "seriesKey", "unit": "chapterKey", "unitListed": true },
+  "patterns": {
+    "seriesKey": "^\\d{1,9}/[a-z0-9-]{1,160}$",
+    "chapterKey": "^[a-f0-9]{24}$",
+    "cardLink": "class=\"card-cover\" href=\"([^\"]+)\"[^>]*title=\"([^\"]+)\"",
+    "cardImage": "<img src=\"([^\"]+)\"",
+    "seriesLink": "^https://www\\.mangaworld\\.me/manga/(\\d{1,9}/[a-z0-9-]{1,160})$",
+    "blockedWords": { "re": "hentai|adult|nsfw|erotica|smut|ecchi|18\\+", "flags": "i" },
+    "chapterLink": { "re": "href=\"([^\"]+/read/([a-f0-9]{24}))\"\\s+title=\"[^\"]*?Capitolo\\s+(\\d+(?:\\.\\d+)?)[^\"]*\"", "flags": "i" },
+    "pageImage": "<img class=\"reader-page\" src=\"([^\"]+)\"",
+    "pagePath": { "re": "^https://cdn\\.mangaworld\\.me[-a-zA-Z0-9_/]+\\.(?:jpg|png|webp|jpeg)$", "flags": "i" }
+  },
+  "operations": {
+    "browse": {
+      "pageLimit": { "max": 1, "beyond": "empty" },
+      "steps": [
+        { "do": "request", "as": "body", "origin": "site", "path": "/archive?sort=most-read", "expect": "html" },
+        { "do": "select", "as": "parts", "from": "$body", "split": "<article class=\"card archive-card\">", "slice": [1, 61] },
+        { "do": "rows", "from": "$parts", "as": "titles",
+          "fields": {
+            "block": { "pipe": ["$row", ["split", "</article>", 0]] },
+            "link": { "select": { "from": "$out.block", "match": "cardLink" } },
+            "locator": { "pipe": ["$out.link.1", ["group", "seriesLink", 1]] },
+            "title": { "pipe": ["$out.link.2", "trim", ["slice", 0, 250], ["replace", "&amp;", "&"], ["suffix", " (Italiano)"]] },
+            "description": "Italian edition",
+            "poster": { "select": { "from": "$out.block", "match": "cardImage", "group": 1 } }
+          },
+          "where": [
+            { "nonEmpty": "$out.locator" },
+            { "startsWith": ["$out.poster", { "template": "{origin.img}/mangas/" }] },
+            { "matches": ["$out.block", "blockedWords"], "not": true }
+          ] }
+      ],
+      "emit": { "cards": "$titles" }
+    },
+    "search": {
+      "pageLimit": { "max": 1, "beyond": "empty" },
+      "query": { "max": 400, "trim": false },
+      "steps": [
+        { "do": "request", "as": "body", "origin": "site", "path": "/archive?keyword={query}", "expect": "html" },
+        { "do": "select", "as": "parts", "from": "$body", "split": "<article class=\"card archive-card\">", "slice": [1, 61] },
+        { "do": "rows", "from": "$parts", "as": "titles",
+          "fields": {
+            "block": { "pipe": ["$row", ["split", "</article>", 0]] },
+            "link": { "select": { "from": "$out.block", "match": "cardLink" } },
+            "locator": { "pipe": ["$out.link.1", ["group", "seriesLink", 1]] },
+            "title": { "pipe": ["$out.link.2", "trim", ["slice", 0, 250], ["replace", "&amp;", "&"], ["suffix", " (Italiano)"]] },
+            "description": "Italian edition",
+            "poster": { "select": { "from": "$out.block", "match": "cardImage", "group": 1 } }
+          },
+          "where": [
+            { "nonEmpty": "$out.locator" },
+            { "startsWith": ["$out.poster", { "template": "{origin.img}/mangas/" }] },
+            { "matches": ["$out.block", "blockedWords"], "not": true }
+          ] }
+      ],
+      "emit": { "cards": "$titles" }
+    },
+    "details": {
+      "steps": [
+        { "do": "request", "as": "body", "origin": "site", "path": "/manga/{title.locator}", "expect": "html" },
+        { "do": "select", "as": "links", "from": "$body", "matchAll": "chapterLink" },
+        { "do": "rows", "from": "$links", "as": "units",
+          "fields": {
+            "locator": "$row.2",
+            "number": "$row.3",
+            "title": { "template": "Capitolo {row.3}" },
+            "language": "it",
+            "readerMode": "rtl"
+          },
+          "where": [{ "equals": ["$row.1", { "template": "{origin.site}/manga/{title.locator}/read/{row.2}" }] }],
+          "unique": { "by": "locator", "keep": "last" },
+          "sort": [{ "by": "number", "numeric": true }] }
+      ],
+      "emit": { "units": "$units" }
+    },
+    "pages": {
+      "steps": [
+        { "do": "request", "as": "body", "origin": "site", "path": "/manga/{title.locator}/read/{unit.locator}", "expect": "html" },
+        { "do": "select", "as": "images", "from": "$body", "matchAll": "pageImage" },
+        { "do": "require", "that": [{ "nonEmpty": "$images" }, { "lte": [{ "pipe": ["$images", "length"] }, 600] }] },
+        { "do": "rows", "from": "$images", "as": "urls",
+          "value": "$row.1",
+          "require": [
+            { "startsWith": ["$out.value", { "template": "{origin.img}/chapters/" }] },
+            { "contains": ["$out.value", { "template": "-{unit.locator}/{index1}." }] },
+            { "matches": ["$out.value", "pagePath"] }
+          ],
+          "onBadRow": "fail" }
+      ],
+      "emit": { "pages": "$urls" }
+    }
+  }
+}

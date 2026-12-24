@@ -122,5 +122,110 @@
       ],
       "version": "1.0.0"
     }
-  ]
+  ],
+  "sources": [
+    {
+      "id": "aroki.anikage",
+      "name": "AniKage",
+      "kind": "anime",
+      "format": "Series & films",
+      "version": "2.0.0",
+      "channel": "stable",
+      "file": "../sources/aroki.anikage.json",
+      "sha256": "6ac5ccf0434492d4bb564b636a594e6e7f4300a92d8312a277ddfe298db70b30",
+      "size": 42139
+    },
+    {
+      "id": "books.synmanga",
+      "name": "Synthetiq Manga",
+      "kind": "manga",
+      "format": "Manga chapters",
+      "version": "2.0.0",
+      "channel": "stable",
+      "file": "../sources/books.synmanga.json",
+      "sha256": "7d14d227344855154ebac0de879425ebb1a5f50c4c4e30f4e56ab8abe4e46aee",
+      "size": 8736
+    },
+    {
+      "id": "books.mangakatana",
+      "name": "MangaKatana",
+      "kind": "manga",
+      "format": "Manga chapters",
+      "version": "2.0.0",
+      "channel": "stable",
+      "file": "../sources/books.mangakatana.json",
+      "sha256": "5b54c033de356ca1a02c65a69a8d6caff06fd43e91de73598bed5b229a7ae834",
+      "size": 35268
+    },
+    {
+      "id": "books.webtoon",
+      "name": "WEBTOON",
+      "kind": "manga",
+      "format": "Vertical comics",
+      "version": "2.0.0",
+      "channel": "stable",
+      "file": "../sources/books.webtoon.json",
+      "sha256": "2997b97ebf5b36988b20ecda8b75cc43f4f5517716540d0880a4924efe475fed",
+      "size": 62368
+    },
+    {
+      "id": "books.weebcentral",
+      "name": "WeebCentral",
+      "kind": "manga",
+      "format": "Manga · index & direct",
+      "version": "2.0.0",
+      "channel": "stable",
+      "file": "../sources/books.weebcentral.json",
+      "sha256": "c3cbcdc4770be0cb24764ce42e4ebf2c24dd6ee67ab2bf458ece458a496ff5fc",
+      "size": 35221
+    },
+    {
+      "id": "aroki.flux",
+      "name": "Synthetiq Flux",
+      "kind": "anime",
+      "format": "Series & films",
+      "version": "2.0.0",
+      "channel": "stable",
+      "file": "../sources/aroki.flux.json",
+      "sha256": "8e21c8f417c50fea327cf47ac059cb61a7b9f5a69c6ab5af5fd254a2e104b748",
+      "size": 55397
+    },
+    {
+      "id": "books.atsu",
+      "name": "Atsu",
+      "kind": "manga",
+      "format": "Manga chapters",
+      "version": "2.0.0",
+      "channel": "stable",
+      "file": "../sources/books.atsu.json",
+      "sha256": "d49e4b81397defea3a109fd26f6d40cd9801a53dd44f5ccc531891d138c8f941",
+      "size": 8887
+    },
+    {
+      "id": "books.mw",
+      "name": "MangaWorld · IT",
+      "kind": "manga",
+      "format": "Manga in Italian",
+      "version": "2.0.0",
+      "channel": "stable",
+      "file": "../sources/books.mw.json",
+      "sha256": "0d1135368f931568f896181fe5a267eb1404a1644ddbe5af42a33194e807b8e6",
+      "size": 5321
+    },
+    {
+      "id": "aroki.kaa",
+      "name": "KickAssAnime",
+      "kind": "anime",
+      "format": "Series & films",
+      "version": "2.0.0",
+      "channel": "stable",
+      "file": "../sources/aroki.kaa.json",
+      "sha256": "c4908e2185d53401216a8ba2716c3d9b9ad627b17b7240b8cd47a873e4cca1e3",
+      "size": 15139
+    }
+  ],
+  "preferences": {
+    "file": "../preferences.json",
+    "sha256": "600f8b835ec2b9cee81d874091722a4bb1cb4b4077cda40ab4254c03969d72be"
+  }
 }

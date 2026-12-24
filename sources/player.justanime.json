@@ -1,0 +1,438 @@
+{
+  "schema": "shionami/source-1",
+  "id": "player.justanime",
+  "name": "JustAnime",
+  "version": "2.0.0",
+  "kind": "anime",
+  "format": "Series & films",
+  "origins": {
+    "api": "https://core.justanime.to",
+    "site": "https://justanime.to",
+    "player": "https://megaplay.buzz"
+  },
+  "mediaHosts": [
+    "*.nexabloom.top",
+    "*.mysubsplay.com"
+  ],
+  "limits": {
+    "timeoutMs": 20000,
+    "maxBytes": 4000000,
+    "concurrent": 2
+  },
+  "headers": {
+    "api": {
+      "Accept": "application/json",
+      "Origin": "{origin.site}",
+      "Referer": "{origin.site}/"
+    },
+    "play": {
+      "Referer": "{origin.player}/"
+    }
+  },
+  "lists": [
+    {
+      "suffix": "",
+      "kind": "anime"
+    },
+    {
+      "suffix": ".movies",
+      "kind": "movie"
+    }
+  ],
+  "locators": {
+    "unit": "askKey",
+    "unitLanguage": "audio"
+  },
+  "patterns": {
+    "askKey": "^(?<audio>sub|dub):(?<n>[1-9][0-9]{0,5})$",
+    "isTrue": "^true$",
+    "anyPath": "^/",
+    "mediaAddress": "^https://[^/?#@:]+/[^?#]",
+    "streamHost": "\\.nexabloom\\.top$",
+    "captionHost": "\\.mysubsplay\\.com$"
+  },
+  "tables": {
+    "dubOnly": {
+      "dub": "yes",
+      "*": ""
+    },
+    "filmFormat": {
+      "MOVIE": "true",
+      "*": ""
+    }
+  },
+  "operations": {
+    "match": {
+      "steps": [
+        {
+          "do": "set",
+          "as": "isDub",
+          "value": {
+            "pipe": [
+              "$loc.audio",
+              [
+                "lookup",
+                "dubOnly"
+              ]
+            ]
+          }
+        },
+        {
+          "do": "request",
+          "as": "info",
+          "origin": "api",
+          "path": "/api/anime/{title.catalogueId}",
+          "headers": "api",
+          "expect": "json"
+        },
+        {
+          "do": "require",
+          "fail": "match",
+          "that": [
+            {
+              "equals": [
+                {
+                  "pipe": [
+                    "$info.data.id",
+                    "number"
+                  ]
+                },
+                {
+                  "pipe": [
+                    "$title.catalogueId",
+                    "number"
+                  ]
+                }
+              ]
+            },
+            {
+              "equals": [
+                "$info.data.isAdult",
+                true
+              ],
+              "not": true
+            },
+            {
+              "any": [
+                {
+                  "nonEmpty": "$title.year",
+                  "not": true
+                },
+                {
+                  "in": [
+                    {
+                      "pipe": [
+                        "$info.data.seasonYear",
+                        "number"
+                      ]
+                    },
+                    [
+                      "",
+                      "0"
+                    ]
+                  ]
+                },
+                {
+                  "equals": [
+                    {
+                      "pipe": [
+                        "$info.data.seasonYear",
+                        "number"
+                      ]
+                    },
+                    {
+                      "pipe": [
+                        "$title.year",
+                        "number"
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "equals": [
+                {
+                  "pipe": [
+                    "$info.data.format",
+                    "trim",
+                    "upper",
+                    [
+                      "lookup",
+                      "filmFormat"
+                    ]
+                  ]
+                },
+                "$list.film"
+              ]
+            },
+            {
+              "any": [
+                {
+                  "lte": [
+                    "$info.data.episodes",
+                    0
+                  ]
+                },
+                {
+                  "equals": [
+                    {
+                      "pipe": [
+                        "$info.data.episodes",
+                        "number"
+                      ]
+                    },
+                    ""
+                  ]
+                },
+                {
+                  "lte": [
+                    "$loc.n",
+                    "$info.data.episodes"
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "do": "request",
+          "as": "data",
+          "origin": "api",
+          "path": "/api/watch/{title.catalogueId}/episode/{loc.n}/megaplay",
+          "headers": "api",
+          "expect": "json"
+        },
+        {
+          "do": "select",
+          "as": "offered",
+          "from": "$data",
+          "rows": "/dub/sources",
+          "when": "$isDub"
+        },
+        {
+          "do": "select",
+          "as": "offered",
+          "from": "$data",
+          "rows": "/sub/sources",
+          "unless": "$isDub"
+        },
+        {
+          "do": "select",
+          "as": "others",
+          "from": "$data",
+          "rows": "/sub/sources",
+          "when": "$isDub"
+        },
+        {
+          "do": "select",
+          "as": "others",
+          "from": "$data",
+          "rows": "/dub/sources",
+          "unless": "$isDub"
+        },
+        {
+          "do": "select",
+          "as": "captions",
+          "from": "$data",
+          "rows": "/dub/subtitles",
+          "when": "$isDub",
+          "limit": 16
+        },
+        {
+          "do": "select",
+          "as": "captions",
+          "from": "$data",
+          "rows": "/sub/subtitles",
+          "unless": "$isDub",
+          "limit": 16
+        },
+        {
+          "do": "rows",
+          "from": "$offered",
+          "as": "urls",
+          "value": "$row.url",
+          "where": [
+            {
+              "type": [
+                "$row.url",
+                "string"
+              ]
+            },
+            {
+              "lte": [
+                {
+                  "pipe": [
+                    "$row.url",
+                    "length"
+                  ]
+                },
+                4096
+              ]
+            },
+            {
+              "matches": [
+                "$row.url",
+                "mediaAddress"
+              ]
+            },
+            {
+              "matches": [
+                {
+                  "pipe": [
+                    "$row.url",
+                    "url-host"
+                  ]
+                },
+                "streamHost"
+              ]
+            }
+          ]
+        },
+        {
+          "do": "require",
+          "that": [
+            {
+              "any": [
+                {
+                  "nonEmpty": "$urls"
+                },
+                {
+                  "nonEmpty": "$offered",
+                  "not": true
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "do": "require",
+          "that": [
+            {
+              "nonEmpty": "$urls"
+            }
+          ],
+          "fail": "match",
+          "failIf": {
+            "nonEmpty": "$others",
+            "fail": "language"
+          }
+        },
+        {
+          "do": "request",
+          "follow": "$urls.0",
+          "under": "@media",
+          "pathPattern": "anyPath",
+          "headers": "play",
+          "startsWith": "#EXTM3U",
+          "discard": true,
+          "maxBytes": 2000000
+        },
+        {
+          "do": "rows",
+          "from": "$captions",
+          "as": "subs",
+          "fields": {
+            "url": "$row.file",
+            "language": {
+              "first": [
+                {
+                  "pipe": [
+                    "$row.label",
+                    "trim",
+                    [
+                      "slice",
+                      0,
+                      64
+                    ]
+                  ]
+                },
+                "English"
+              ]
+            }
+          },
+          "where": [
+            {
+              "in": [
+                {
+                  "pipe": [
+                    "$row.kind",
+                    "trim",
+                    "lower"
+                  ]
+                },
+                [
+                  "",
+                  "captions",
+                  "subtitles"
+                ]
+              ]
+            },
+            {
+              "type": [
+                "$row.file",
+                "string"
+              ]
+            },
+            {
+              "lte": [
+                {
+                  "pipe": [
+                    "$row.file",
+                    "length"
+                  ]
+                },
+                4096
+              ]
+            },
+            {
+              "matches": [
+                "$row.file",
+                "mediaAddress"
+              ]
+            },
+            {
+              "matches": [
+                {
+                  "pipe": [
+                    "$row.file",
+                    "url-host"
+                  ]
+                },
+                "captionHost"
+              ]
+            }
+          ]
+        }
+      ],
+      "emit": {
+        "urls": "$urls",
+        "hls": true,
+        "headers": "play",
+        "subtitles": "$subs",
+        "title": {
+          "first": [
+            {
+              "pipe": [
+                "$list.film",
+                [
+                  "keep-if",
+                  "isTrue"
+                ],
+                [
+                  "replace",
+                  "true",
+                  "$title.title"
+                ]
+              ]
+            },
+            {
+              "template": "Episode {loc.n}"
+            }
+          ]
+        },
+        "language": "$loc.audio"
+      }
+    }
+  }
+}

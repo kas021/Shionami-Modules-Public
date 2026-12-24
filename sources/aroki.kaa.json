@@ -1,0 +1,689 @@
+{
+  "schema": "shionami/source-1",
+  "id": "aroki.kaa",
+  "name": "KickAssAnime",
+  "version": "2.0.0",
+  "kind": "anime",
+  "format": "Series & films",
+  "origins": {
+    "site": "https://kaa.lt",
+    "player": "https://krussdomi.com",
+    "hls": "https://hls.krussdomi.com"
+  },
+  "mediaHosts": [
+    "hls.krussdomi.com",
+    "subst.krussdomi.com"
+  ],
+  "limits": {
+    "timeoutMs": 20000,
+    "maxBytes": 3500000,
+    "concurrent": 2
+  },
+  "headers": {
+    "site": {
+      "Origin": "{origin.site}",
+      "Referer": "{origin.site}/"
+    },
+    "media": {
+      "Origin": "{origin.player}",
+      "Referer": "{origin.player}/"
+    }
+  },
+  "lists": [
+    {
+      "suffix": "",
+      "kind": "anime"
+    },
+    {
+      "suffix": ".movies",
+      "kind": "movie"
+    }
+  ],
+  "locators": {
+    "unit": "askKey",
+    "unitLanguage": "audio"
+  },
+  "patterns": {
+    "askKey": "^(?<audio>sub|dub):(?<n>[1-9][0-9]{0,5})$",
+    "isTrue": "^true$",
+    "anyPath": "^/",
+    "key": "^[A-Za-z0-9_-]{1,100}$",
+    "playerSrc": "src:\"([^\"]+)\"",
+    "playerPath": "^/cat-player/player\\?"
+  },
+  "tables": {
+    "dubOnly": {
+      "dub": "yes",
+      "*": ""
+    },
+    "locale": {
+      "dub": "en-US",
+      "*": "ja-JP"
+    },
+    "kindName": {
+      "movie": "movie",
+      "*": "tv"
+    },
+    "quotes": {
+      "‘": "'",
+      "’": "'",
+      "ʼ": "'",
+      "`": "'",
+      "´": "'"
+    }
+  },
+  "operations": {
+    "match": {
+      "steps": [
+        {
+          "do": "require",
+          "fail": "match",
+          "that": [
+            {
+              "nonEmpty": "$title.year"
+            },
+            {
+              "nonEmpty": "$title.title"
+            }
+          ]
+        },
+        {
+          "do": "set",
+          "as": "isDub",
+          "value": {
+            "pipe": [
+              "$loc.audio",
+              [
+                "lookup",
+                "dubOnly"
+              ]
+            ]
+          }
+        },
+        {
+          "do": "set",
+          "as": "lang",
+          "value": {
+            "pipe": [
+              "$loc.audio",
+              [
+                "lookup",
+                "locale"
+              ]
+            ]
+          }
+        },
+        {
+          "do": "rows",
+          "from": {
+            "concat": [
+              {
+                "list": [
+                  "$title.title"
+                ]
+              },
+              "$title.aliases"
+            ]
+          },
+          "as": "wanted",
+          "value": {
+            "pipe": [
+              "$row",
+              "trim",
+              [
+                "slice",
+                0,
+                250
+              ],
+              "nfkc",
+              "lower",
+              [
+                "map-chars",
+                "quotes"
+              ],
+              "collapse-space"
+            ]
+          },
+          "where": [
+            {
+              "nonEmpty": "$out.value"
+            }
+          ]
+        },
+        {
+          "do": "request",
+          "as": "found",
+          "origin": "site",
+          "path": "/api/search",
+          "method": "POST",
+          "body": {
+            "query": "{title.title}"
+          },
+          "headers": "site",
+          "expect": "json"
+        },
+        {
+          "do": "rows",
+          "from": "$found",
+          "as": "hits",
+          "fields": {
+            "slug": "$row.slug"
+          },
+          "where": [
+            {
+              "equals": [
+                {
+                  "pipe": [
+                    "$row.year",
+                    "number"
+                  ]
+                },
+                {
+                  "pipe": [
+                    "$title.year",
+                    "number"
+                  ]
+                }
+              ]
+            },
+            {
+              "equals": [
+                "$row.type",
+                {
+                  "pipe": [
+                    "$list.kind",
+                    [
+                      "lookup",
+                      "kindName"
+                    ]
+                  ]
+                }
+              ]
+            },
+            {
+              "any": [
+                {
+                  "contains": [
+                    "$wanted",
+                    {
+                      "pipe": [
+                        "$row.title_en",
+                        "trim",
+                        [
+                          "slice",
+                          0,
+                          250
+                        ],
+                        "nfkc",
+                        "lower",
+                        [
+                          "map-chars",
+                          "quotes"
+                        ],
+                        "collapse-space"
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "contains": [
+                    "$wanted",
+                    {
+                      "pipe": [
+                        "$row.title",
+                        "trim",
+                        [
+                          "slice",
+                          0,
+                          250
+                        ],
+                        "nfkc",
+                        "lower",
+                        [
+                          "map-chars",
+                          "quotes"
+                        ],
+                        "collapse-space"
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "do": "require",
+          "fail": "match",
+          "that": [
+            {
+              "equals": [
+                {
+                  "pipe": [
+                    "$hits",
+                    "length"
+                  ]
+                },
+                "1"
+              ]
+            },
+            {
+              "type": [
+                "$hits.0.slug",
+                "string"
+              ]
+            },
+            {
+              "matches": [
+                "$hits.0.slug",
+                "key"
+              ]
+            }
+          ]
+        },
+        {
+          "do": "request",
+          "as": "show",
+          "origin": "site",
+          "path": "/api/show/{hits.0.slug}",
+          "check": {
+            "hits.0.slug": "key"
+          },
+          "headers": "site",
+          "expect": "json"
+        },
+        {
+          "do": "require",
+          "fail": "match",
+          "that": [
+            {
+              "equals": [
+                "$show.slug",
+                "$hits.0.slug"
+              ]
+            },
+            {
+              "equals": [
+                {
+                  "pipe": [
+                    "$show.year",
+                    "number"
+                  ]
+                },
+                {
+                  "pipe": [
+                    "$title.year",
+                    "number"
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "do": "require",
+          "fail": "language",
+          "that": [
+            {
+              "type": [
+                "$show.locales",
+                "array"
+              ]
+            },
+            {
+              "contains": [
+                "$show.locales",
+                "$lang"
+              ]
+            }
+          ]
+        },
+        {
+          "do": "request",
+          "as": "firstPage",
+          "origin": "site",
+          "path": "/api/show/{hits.0.slug}/episodes?page=1&lang={lang}",
+          "check": {
+            "hits.0.slug": "key"
+          },
+          "headers": "site",
+          "expect": "json"
+        },
+        {
+          "do": "rows",
+          "from": "$firstPage.pages",
+          "as": "holding",
+          "value": "$row.number",
+          "where": [
+            {
+              "type": [
+                "$row.eps",
+                "array"
+              ]
+            },
+            {
+              "contains": [
+                "$row.eps",
+                {
+                  "pipe": [
+                    "$loc.n",
+                    "json-parse"
+                  ]
+                }
+              ]
+            }
+          ],
+          "limit": 1
+        },
+        {
+          "do": "paginate",
+          "as": "laterPage",
+          "request": {
+            "as": "pageData",
+            "origin": "site",
+            "path": "/api/show/{hits.0.slug}/episodes?page={pageNumber}&lang={lang}",
+            "check": {
+              "hits.0.slug": "key"
+            },
+            "headers": "site",
+            "expect": "json"
+          },
+          "collect": "$pageData",
+          "pages": {
+            "single": "$holding.0",
+            "min": 2,
+            "max": 100
+          },
+          "max": 1
+        },
+        {
+          "do": "rows",
+          "from": {
+            "pipe": [
+              {
+                "first": [
+                  "$laterPage",
+                  "$firstPage"
+                ]
+              },
+              [
+                "pointer",
+                "/result"
+              ]
+            ]
+          },
+          "as": "eps",
+          "fields": {
+            "slug": "$row.slug"
+          },
+          "where": [
+            {
+              "equals": [
+                {
+                  "template": "{row.episode_number}"
+                },
+                "$loc.n"
+              ]
+            },
+            {
+              "equals": [
+                "$row.episode_string",
+                "$loc.n"
+              ]
+            }
+          ]
+        },
+        {
+          "do": "require",
+          "fail": "match",
+          "that": [
+            {
+              "equals": [
+                {
+                  "pipe": [
+                    "$eps",
+                    "length"
+                  ]
+                },
+                "1"
+              ]
+            },
+            {
+              "type": [
+                "$eps.0.slug",
+                "string"
+              ]
+            },
+            {
+              "matches": [
+                "$eps.0.slug",
+                "key"
+              ]
+            }
+          ]
+        },
+        {
+          "do": "request",
+          "as": "html",
+          "origin": "site",
+          "path": "/{hits.0.slug}/ep-{loc.n}-{eps.0.slug}",
+          "check": {
+            "hits.0.slug": "key",
+            "eps.0.slug": "key"
+          },
+          "headers": "site",
+          "expect": "html"
+        },
+        {
+          "do": "rows",
+          "from": {
+            "select": {
+              "from": {
+                "select": {
+                  "from": "$html",
+                  "between": [
+                    "servers:[",
+                    "]"
+                  ]
+                }
+              },
+              "matchAll": "playerSrc"
+            }
+          },
+          "as": "players",
+          "value": {
+            "pipe": [
+              "$row.1",
+              [
+                "replace",
+                "\\u002F",
+                "/"
+              ],
+              [
+                "replace",
+                "\\u002f",
+                "/"
+              ],
+              [
+                "replace",
+                "\\U002F",
+                "/"
+              ],
+              [
+                "replace",
+                "\\U002f",
+                "/"
+              ],
+              [
+                "url-set-param",
+                "ln",
+                "$lang"
+              ]
+            ]
+          },
+          "where": [
+            {
+              "startsWith": [
+                "$out.value",
+                {
+                  "template": "{origin.player}/cat-player/player?"
+                }
+              ]
+            }
+          ],
+          "limit": 1
+        },
+        {
+          "do": "request",
+          "as": "embed",
+          "follow": "$players.0",
+          "under": "player",
+          "pathPattern": "playerPath",
+          "headers": "site",
+          "expect": "html"
+        },
+        {
+          "do": "set",
+          "as": "data",
+          "value": {
+            "pipe": [
+              {
+                "select": {
+                  "from": "$embed",
+                  "between": [
+                    "props=\"{&quot;manifest&quot;:",
+                    "\""
+                  ]
+                }
+              },
+              [
+                "replace",
+                "&quot;",
+                "\""
+              ],
+              [
+                "replace",
+                "&amp;",
+                "&"
+              ],
+              [
+                "prefix",
+                "{\"manifest\":"
+              ],
+              "json-parse"
+            ]
+          }
+        },
+        {
+          "do": "require",
+          "that": [
+            {
+              "type": [
+                "$data.manifest",
+                "array"
+              ]
+            },
+            {
+              "type": [
+                "$data.manifest.1",
+                "string"
+              ]
+            }
+          ]
+        },
+        {
+          "do": "request",
+          "follow": "$data.manifest.1",
+          "under": "hls",
+          "pathPattern": "anyPath",
+          "headers": "media",
+          "startsWith": "#EXTM3U",
+          "discard": true,
+          "maxBytes": 2000000
+        },
+        {
+          "do": "rows",
+          "from": "$data.subtitles.1",
+          "as": "subs",
+          "fields": {
+            "url": "$row.1.src.1",
+            "language": "English"
+          },
+          "where": [
+            {
+              "type": [
+                "$row.1.src",
+                "array"
+              ]
+            },
+            {
+              "type": [
+                "$row.1.language",
+                "array"
+              ]
+            },
+            {
+              "equals": [
+                "$row.1.language.1",
+                "eng"
+              ]
+            },
+            {
+              "type": [
+                "$out.url",
+                "string"
+              ]
+            },
+            {
+              "startsWith": [
+                "$out.url",
+                "https://subst.krussdomi.com/"
+              ]
+            }
+          ]
+        },
+        {
+          "do": "require",
+          "unless": "$isDub",
+          "fail": "language",
+          "that": [
+            {
+              "nonEmpty": "$subs"
+            }
+          ]
+        }
+      ],
+      "emit": {
+        "url": "$data.manifest.1",
+        "hls": true,
+        "headers": "media",
+        "subtitles": "$subs",
+        "always": [
+          "subtitles"
+        ],
+        "title": {
+          "first": [
+            {
+              "pipe": [
+                "$list.film",
+                [
+                  "keep-if",
+                  "isTrue"
+                ],
+                [
+                  "replace",
+                  "true",
+                  "$title.title"
+                ]
+              ]
+            },
+            {
+              "template": "Episode {loc.n}"
+            }
+          ]
+        },
+        "language": "$loc.audio"
+      }
+    }
+  }
+}

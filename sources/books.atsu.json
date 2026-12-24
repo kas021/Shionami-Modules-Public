@@ -1,0 +1,142 @@
+{
+  "schema": "shionami/source-1",
+  "id": "books.atsu",
+  "name": "Atsu",
+  "version": "2.0.0",
+  "kind": "manga",
+  "format": "Manga chapters",
+  "site": "https://atsu.moe",
+  "origins": { "site": "https://atsu.moe", "img": "https://cdn.atsu.moe" },
+  "mediaHosts": ["cdn.atsu.moe"],
+  "limits": { "timeoutMs": 20000, "maxBytes": 4000000, "concurrent": 2, "redirects": "none" },
+  "headers": { "api": { "Referer": "{origin.site}/", "Accept": "application/json" } },
+  "locators": { "title": "key", "unit": "key", "unitListed": true },
+  "patterns": {
+    "key": "^[A-Za-z0-9_-]{1,100}$",
+    "quoted": "^\"",
+    "posterPath": { "re": "^/static/posters/[\\w-]+\\.(?:webp|png|jpe?g)$", "flags": "i" },
+    "blockedWords": { "re": "\\b(?:adult|hentai|explicit|nsfw|mature|smut|erotica|porn|xxx|doujinshi|ecchi|sexual|incest|rape|18 plus)\\b|18\\+", "flags": "i" },
+    "blockedTitles": { "re": "^(?:jinx|painter of the night|killing stalking)$", "flags": "i" },
+    "opaqueFolder": "^/static/pages/[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}/[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}/$",
+    "pageFile": { "re": "^[-\\w]+\\.(?:webp|avif|jpe?g|png)$", "flags": "i" }
+  },
+  "tables": {
+    "strip": { "false": "rtl", "null": "rtl", "": "rtl", "0": "rtl", "\"\"": "rtl", "*": "vertical" }
+  },
+  "operations": {
+    "browse": {
+      "pageLimit": { "max": 1, "beyond": "empty" },
+      "steps": [
+        { "do": "request", "as": "body", "origin": "site", "path": "/api/search/popular", "headers": "api", "expect": "text" },
+        { "do": "set", "as": "data", "value": { "pipe": ["$body", "json-parse"] } },
+        { "do": "require", "that": [{ "type": ["$data", "missing"], "not": true }] },
+        { "do": "select", "as": "items", "from": "$data", "rows": "/items" },
+        { "do": "rows", "from": "$items", "as": "titles",
+          "fields": {
+            "locator": "$row.id",
+            "title": { "first": [
+              { "pipe": ["$row.englishTitle", "json-stringify", ["keep-if", "quoted"], "json-parse", "trim", ["slice", 0, 250]] },
+              { "pipe": ["$row.title", "json-stringify", ["keep-if", "quoted"], "json-parse", "trim", ["slice", 0, 250]] }
+            ] },
+            "aliases": { "list": [{ "pipe": ["$row.title", "json-stringify", ["keep-if", "quoted"], "json-parse", "trim", ["slice", 0, 250]] }] },
+            "posterPath": { "pipe": ["$row.poster", "trim", ["slice", 0, 250]] },
+            "poster": { "pipe": ["$out.posterPath", ["prefix", "$origin.img"]] },
+            "words": { "pipe": [{ "template": "{row.title} {row.englishTitle} {row.type} " }, ["suffix", { "pipe": ["$row.tags", "json-stringify"] }], ["suffix", " "], ["suffix", { "pipe": ["$row.genres", "json-stringify"] }]] }
+          },
+          "where": [
+            { "type": ["$row.id", "string"] },
+            { "nonEmpty": "$out.title" },
+            { "equals": ["$row.isAdult", true], "not": true },
+            { "matches": ["$out.words", "blockedWords"], "not": true },
+            { "matches": [{ "pipe": ["$row.title", "trim", ["slice", 0, 250]] }, "blockedTitles"], "not": true },
+            { "matches": [{ "pipe": ["$row.englishTitle", "trim", ["slice", 0, 250]] }, "blockedTitles"], "not": true },
+            { "matches": ["$out.posterPath", "posterPath"] }
+          ] }
+      ],
+      "emit": { "cards": "$titles" }
+    },
+    "search": {
+      "query": { "max": 400 },
+      "steps": [
+        { "do": "request", "as": "body", "origin": "site", "path": "/collections/manga/documents/search?q={query}&query_by=title,englishTitle,otherNames,authors&page={page}&per_page=24", "headers": "api", "expect": "text" },
+        { "do": "set", "as": "data", "value": { "pipe": ["$body", "json-parse"] } },
+        { "do": "require", "that": [{ "type": ["$data", "missing"], "not": true }] },
+        { "do": "select", "as": "hits", "from": "$data", "rows": "/hits" },
+        { "do": "rows", "from": "$hits", "as": "items", "value": "$row.document" },
+        { "do": "rows", "from": "$items", "as": "titles",
+          "fields": {
+            "locator": "$row.id",
+            "title": { "first": [
+              { "pipe": ["$row.englishTitle", "json-stringify", ["keep-if", "quoted"], "json-parse", "trim", ["slice", 0, 250]] },
+              { "pipe": ["$row.title", "json-stringify", ["keep-if", "quoted"], "json-parse", "trim", ["slice", 0, 250]] }
+            ] },
+            "aliases": { "list": [{ "pipe": ["$row.title", "json-stringify", ["keep-if", "quoted"], "json-parse", "trim", ["slice", 0, 250]] }] },
+            "posterPath": { "pipe": ["$row.poster", "trim", ["slice", 0, 250]] },
+            "poster": { "pipe": ["$out.posterPath", ["prefix", "$origin.img"]] },
+            "words": { "pipe": [{ "template": "{row.title} {row.englishTitle} {row.type} " }, ["suffix", { "pipe": ["$row.tags", "json-stringify"] }], ["suffix", " "], ["suffix", { "pipe": ["$row.genres", "json-stringify"] }]] }
+          },
+          "where": [
+            { "type": ["$row.id", "string"] },
+            { "nonEmpty": "$out.title" },
+            { "equals": ["$row.isAdult", true], "not": true },
+            { "matches": ["$out.words", "blockedWords"], "not": true },
+            { "matches": [{ "pipe": ["$row.title", "trim", ["slice", 0, 250]] }, "blockedTitles"], "not": true },
+            { "matches": [{ "pipe": ["$row.englishTitle", "trim", ["slice", 0, 250]] }, "blockedTitles"], "not": true },
+            { "matches": ["$out.posterPath", "posterPath"] }
+          ] }
+      ],
+      "emit": { "cards": "$titles" }
+    },
+    "details": {
+      "steps": [
+        { "do": "request", "as": "data", "origin": "site", "path": "/api/manga/info?mangaId={title.locator}", "headers": "api", "expect": "json" },
+        { "do": "set", "as": "words", "value": { "pipe": [{ "template": "{data.title} {data.englishTitle} {data.type} " }, ["suffix", { "pipe": ["$data.tags", "json-stringify"] }], ["suffix", " "], ["suffix", { "pipe": ["$data.genres", "json-stringify"] }]] } },
+        { "do": "require", "that": [
+          { "equals": ["$data.id", "$title.locator"] },
+          { "equals": ["$data.isAdult", false] },
+          { "matches": ["$words", "blockedWords"], "not": true },
+          { "matches": [{ "pipe": ["$data.title", "trim", ["slice", 0, 250]] }, "blockedTitles"], "not": true },
+          { "matches": [{ "pipe": ["$data.englishTitle", "trim", ["slice", 0, 250]] }, "blockedTitles"], "not": true }
+        ] },
+        { "do": "set", "as": "mode", "value": { "pipe": ["$data.forceStrip", "json-stringify", ["lookup", "strip"]] } },
+        { "do": "select", "as": "chapters", "from": "$data", "rows": "/chapters" },
+        { "do": "rows", "from": "$chapters", "as": "units",
+          "fields": {
+            "locator": "$row.id",
+            "number": { "pipe": [{ "first": ["$row.number", "$row.index"] }, "number"] },
+            "title": { "template": "Chapter {out.number}" },
+            "readerMode": "$mode"
+          },
+          "where": [{ "type": ["$row.id", "string"] }, { "nonEmpty": "$out.number" }, { "gte": ["$out.number", 0] }],
+          "sort": [{ "by": "number", "numeric": true }] }
+      ],
+      "emit": { "units": "$units" }
+    },
+    "pages": {
+      "steps": [
+        { "do": "request", "as": "data", "origin": "site", "path": "/api/read/chapter?mangaId={title.locator}&chapterId={unit.locator}", "headers": "api", "expect": "json" },
+        { "do": "select", "as": "listed", "from": "$data", "rows": "/readChapter/pages" },
+        { "do": "rows", "from": "$listed", "as": "sorted",
+          "fields": { "number": "$row.number", "id": "$row.id", "image": "$row.image" },
+          "sort": [{ "by": "number", "numeric": true }] },
+        { "do": "require", "that": [
+          { "equals": ["$data.readChapter.id", "$unit.locator"] },
+          { "nonEmpty": "$sorted" },
+          { "lte": [{ "pipe": ["$sorted", "length"] }, 600] }
+        ] },
+        { "do": "set", "as": "folder", "value": { "pipe": ["$sorted", ["pointer", "/0/image"], "trim", ["slice", 0, 250], "path-dir", ["keep-if", "opaqueFolder"]] } },
+        { "do": "set", "as": "prefix", "value": { "first": ["$folder", { "template": "/static/pages/{title.locator}/{unit.locator}/" }] } },
+        { "do": "rows", "from": "$sorted", "as": "urls",
+          "value": { "pipe": ["$row.image", "trim", ["slice", 0, 250], ["prefix", "$origin.img"]] },
+          "require": [
+            { "equals": ["$row.number", "$index"] },
+            { "any": [{ "nonEmpty": "$folder", "not": true }, { "equals": ["$row.id", { "template": "{unit.locator}-{index}" }] }] },
+            { "equals": [{ "pipe": ["$out.value", "path-dir"] }, { "template": "{origin.img}{prefix}" }] },
+            { "matches": [{ "pipe": ["$out.value", "path-base"] }, "pageFile"] }
+          ],
+          "onBadRow": "fail" }
+      ],
+      "emit": { "pages": "$urls" }
+    }
+  }
+}

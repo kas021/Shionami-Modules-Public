@@ -1,0 +1,32 @@
+{
+  "schema": "shionami/preferences-1",
+  "sources": {
+    "aroki.anikage": {
+      "skipMarkers": true,
+      "catalogueIds": true,
+      "clips": true
+    },
+    "aroki.kaa": {
+      "formats": [
+        "film"
+      ],
+      "clips": true
+    },
+    "aroki.flux": {
+      "clips": true
+    },
+    "books.weebcentral": {
+      "priority": 2
+    },
+    "books.synmanga": {
+      "priority": 1,
+      "catalogueNames": true,
+      "credit": "SynManga · Synthetiq-HQ"
+    },
+    "books.webtoon": {
+      "formats": [
+        "vertical"
+      ]
+    }
+  }
+}
