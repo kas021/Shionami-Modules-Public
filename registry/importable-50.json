@@ -222,6 +222,28 @@
       "file": "../sources/aroki.kaa.json",
       "sha256": "c4908e2185d53401216a8ba2716c3d9b9ad627b17b7240b8cd47a873e4cca1e3",
       "size": 15139
+    },
+    {
+      "id": "player.anime",
+      "name": "Synthetiq Anime",
+      "kind": "anime",
+      "format": "Series & films",
+      "version": "2.0.0",
+      "channel": "stable",
+      "file": "../sources/player.anime.json",
+      "sha256": "f1f626ba8dbf4c8e2f9e2fcd3e41ca8b6cf0e3ad5c733607bc68571bb71f953b",
+      "size": 55400
+    },
+    {
+      "id": "player.justanime",
+      "name": "JustAnime",
+      "kind": "anime",
+      "format": "Series & films",
+      "version": "2.0.0",
+      "channel": "stable",
+      "file": "../sources/player.justanime.json",
+      "sha256": "bea609e7478d50d1042f404401859972e443c90ec26985f0704f372107e27647",
+      "size": 9767
     }
   ],
   "preferences": {

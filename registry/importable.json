@@ -98,6 +98,83 @@
       "file": "../sources/books.webtoon.json",
       "sha256": "2997b97ebf5b36988b20ecda8b75cc43f4f5517716540d0880a4924efe475fed",
       "size": 62368
+    },
+    {
+      "id": "books.weebcentral",
+      "name": "WeebCentral",
+      "kind": "manga",
+      "format": "Manga · index & direct",
+      "version": "2.0.0",
+      "channel": "stable",
+      "file": "../sources/books.weebcentral.json",
+      "sha256": "c3cbcdc4770be0cb24764ce42e4ebf2c24dd6ee67ab2bf458ece458a496ff5fc",
+      "size": 35221
+    },
+    {
+      "id": "aroki.flux",
+      "name": "Synthetiq Flux",
+      "kind": "anime",
+      "format": "Series & films",
+      "version": "2.0.0",
+      "channel": "stable",
+      "file": "../sources/aroki.flux.json",
+      "sha256": "8e21c8f417c50fea327cf47ac059cb61a7b9f5a69c6ab5af5fd254a2e104b748",
+      "size": 55397
+    },
+    {
+      "id": "books.atsu",
+      "name": "Atsu",
+      "kind": "manga",
+      "format": "Manga chapters",
+      "version": "2.0.0",
+      "channel": "stable",
+      "file": "../sources/books.atsu.json",
+      "sha256": "d49e4b81397defea3a109fd26f6d40cd9801a53dd44f5ccc531891d138c8f941",
+      "size": 8887
+    },
+    {
+      "id": "books.mw",
+      "name": "MangaWorld · IT",
+      "kind": "manga",
+      "format": "Manga in Italian",
+      "version": "2.0.0",
+      "channel": "stable",
+      "file": "../sources/books.mw.json",
+      "sha256": "0d1135368f931568f896181fe5a267eb1404a1644ddbe5af42a33194e807b8e6",
+      "size": 5321
+    },
+    {
+      "id": "aroki.kaa",
+      "name": "KickAssAnime",
+      "kind": "anime",
+      "format": "Series & films",
+      "version": "2.0.0",
+      "channel": "stable",
+      "file": "../sources/aroki.kaa.json",
+      "sha256": "c4908e2185d53401216a8ba2716c3d9b9ad627b17b7240b8cd47a873e4cca1e3",
+      "size": 15139
+    },
+    {
+      "id": "player.anime",
+      "name": "Synthetiq Anime",
+      "kind": "anime",
+      "format": "Series & films",
+      "version": "2.0.0",
+      "channel": "stable",
+      "file": "../sources/player.anime.json",
+      "sha256": "f1f626ba8dbf4c8e2f9e2fcd3e41ca8b6cf0e3ad5c733607bc68571bb71f953b",
+      "size": 55400
+    },
+    {
+      "id": "player.justanime",
+      "name": "JustAnime",
+      "kind": "anime",
+      "format": "Series & films",
+      "version": "2.0.0",
+      "channel": "stable",
+      "file": "../sources/player.justanime.json",
+      "sha256": "bea609e7478d50d1042f404401859972e443c90ec26985f0704f372107e27647",
+      "size": 9767
     }
   ],
   "preferences": {
